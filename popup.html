@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mobbin Screenshot Viewer</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div>
+        <h1>Mobbin Viewer</h1>
+        <p id="statusText" class="status">Ready to scan active tab</p>
+      </div>
+      <span id="countBadge" class="badge">0</span>
+    </header>
+
+    <div class="actions">
+      <button id="scanBtn" class="btn btn-secondary">Scan View</button>
+      <button id="scrollBtn" class="btn btn-primary">Auto-Scroll</button>
+      <button id="galleryBtn" class="btn btn-accent" disabled>Open Gallery</button>
+    </div>
+
+    <label class="toggle" for="gatedToggle">
+      <input id="gatedToggle" type="checkbox" checked />
+      <span>
+        Include gated screens
+        <em>captured as displayed, with Mobbin's blur</em>
+      </span>
+    </label>
+
+    <div id="previewGrid" class="preview-grid">
+      <div class="empty-state">
+        Open a Mobbin screens page and click <strong>Scan View</strong> or <strong>Auto-Scroll</strong>.
+      </div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

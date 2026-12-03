@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Gated capture harness</title>
+  <style>
+    body { margin: 0; padding: 24px; background: #101014; font-family: sans-serif; color: #eee; }
+    .section { margin-bottom: 48px; }
+    .frame { position: relative; width: 320px; height: 690px; background: #181a20; }
+    .frame > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .gate { position: absolute; inset: 0; background: rgba(255, 255, 255, 0.4); backdrop-filter: blur(10px); }
+    .group { position: relative; display: flex; gap: 24px; }
+    .group .gate { position: absolute; inset: 0; }
+    #result { white-space: pre-wrap; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <!-- Mobbin-style gated tile: overlay is a sibling of the <img>, inside .frame -->
+  <div class="section">
+    <div class="frame">
+      <img src="shot1.png" alt="Single gated tile" />
+      <div class="gate"></div>
+    </div>
+  </div>
+
+  <!-- One overlay covering a whole group of tiles -->
+  <div class="section">
+    <div class="group">
+      <div class="frame"><img src="shot2.png" alt="Group gated A" /></div>
+      <div class="frame"><img src="shot3.png" alt="Group gated B" /></div>
+      <div class="gate"></div>
+    </div>
+  </div>
+
+  <!-- Ungated screens: no overlay at all -->
+  <div class="section">
+    <div class="frame"><img src="shot4.png" alt="Ungated screen A" /></div>
+    <div class="frame" style="margin-top: 24px"><img src="shot5.png" alt="Ungated screen B" /></div>
+  </div>
+
+  <pre id="result">PENDING</pre>
+
+  <script>
+    // Minimal stand-in for the extension APIs content.js touches. Mutate the
+    // existing object instead of replacing window.chrome, which some builds
+    // expose as read-only.
+    window.chrome = window.chrome || {};
+    window.chrome.runtime = {
+      onMessage: { addListener: (fn) => { window.__listener = fn; } },
+      sendMessage: () => Promise.resolve()
+    };
+    window.chrome.storage = {
+      local: { get: () => Promise.resolve({ mobbinIncludeGated: true }) }
+    };
+  </script>
+  <script src="../content.js"></script>
+  <script>
+    (async () => {
+      const images = Array.from(document.images);
+      await Promise.all(images.map((img) => {
+        if (img.complete && img.naturalWidth) return Promise.resolve();
+        return new Promise((resolve) => {
+          img.addEventListener('load', resolve, { once: true });
+          img.addEventListener('error', resolve, { once: true });
+        });
+      }));
+      // Give the backdrop-filter overlay a paint tick.
+      await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 250)));
+
+      const response = await new Promise((resolve) => {
+        window.__listener({ type: 'SCAN_SCREENSHOTS' }, {}, resolve);
+      });
+
+      const items = (response.items || []).map((item) => ({
+        alt: item.alt,
+        gated: item.gated,
+        dataUrl: String(item.url).startsWith('data:image/webp'),
+        urlLength: String(item.url).length,
+        width: item.width,
+        height: item.height
+      }));
+
+      document.getElementById('result').textContent = 'RESULT:' + JSON.stringify(items);
+      window.__items = response.items || [];
+    })();
+  </script>
+</body>
+</html>

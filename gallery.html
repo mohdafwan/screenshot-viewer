@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mobbin Screenshot Gallery</title>
+  <link rel="stylesheet" href="gallery.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <h1>Mobbin Screenshot Gallery</h1>
+      <span id="totalBadge" class="badge">0 screens</span>
+      <a id="sourceLink" class="source-link" href="#" target="_blank" rel="noopener noreferrer" hidden>Open source page</a>
+    </div>
+    <div class="topbar-controls">
+      <input id="searchInput" type="search" placeholder="Filter by label..." />
+      <label class="col-label">
+        Columns
+        <select id="colSelect">
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4" selected>4</option>
+          <option value="6">6</option>
+        </select>
+      </label>
+    </div>
+  </header>
+
+  <main>
+    <div id="galleryGrid" class="gallery-grid cols-4"></div>
+    <div id="emptyState" class="empty-state" hidden>
+      No screenshots match your filter.
+    </div>
+  </main>
+
+  <div id="lightbox" class="lightbox" hidden>
+    <button id="lbClose" class="lb-close" title="Close (Esc)">&times;</button>
+    <button id="lbPrev" class="lb-nav lb-prev" title="Previous (Left Arrow)">&#8249;</button>
+    <div class="lb-content">
+      <img id="lbImage" src="" alt="" />
+      <div class="lb-bar">
+        <span id="lbCaption" class="lb-caption"></span>
+        <div class="lb-actions">
+          <button id="lbCopy" class="btn">Copy URL</button>
+          <button id="lbDownload" class="btn">Download</button>
+          <a id="lbOriginal" class="btn" href="#" target="_blank" rel="noopener noreferrer">Open Original</a>
+        </div>
+      </div>
+    </div>
+    <button id="lbNext" class="lb-nav lb-next" title="Next (Right Arrow)">&#8250;</button>
+  </div>
+
+  <script src="gallery.js"></script>
+</body>
+</html>
